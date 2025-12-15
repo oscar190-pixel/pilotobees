@@ -1,0 +1,830 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>LittleBees · Plataforma escolar</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- HEADER LOGIN -->
+  <header id="mainHeader" class="main-header">
+    <div class="brand">
+      <div class="brand-logo">🐝</div>
+      <div class="brand-text">
+        <span class="brand-name">LittleBees</span>
+        <span class="brand-subtitle">Asistente de cuidado infantil y escolar</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- HEADER APP -->
+  <header id="appHeader" class="app-header hidden">
+    <div class="brand">
+      <div class="brand-logo">🐝</div>
+      <div class="brand-text">
+        <span class="brand-name">LittleBees</span>
+        <span class="brand-subtitle">Asistente de cuidado infantil y escolar</span>
+      </div>
+    </div>
+    <div class="app-header-right">
+      <!-- Campanita: visible solo para padres (JS controla) -->
+      <button
+        id="btnNotifBell"
+        class="icon-button notif-bell hidden"
+        title="Notificaciones importantes"
+      >
+        🔔
+        <span id="notifCount" class="notif-badge hidden">0</span>
+      </button>
+
+      <span class="header-pill" id="currentRoleLabel">Rol: –</span>
+      <span class="header-pill header-user" id="currentUserLabel">Usuario demo</span>
+      <button id="btnLogout" class="btn btn-outline btn-sm">Cerrar sesión</button>
+    </div>
+  </header>
+
+  <!-- Panel flotante de notificaciones para padres -->
+  <div id="notifPanel" class="notif-panel hidden">
+    <!-- Contenido se llena con JS -->
+  </div>
+
+  <!-- LOGIN / REGISTRO -->
+  <main id="authWrapper" class="auth-wrapper">
+    <div class="auth-card">
+      <div class="auth-tabs">
+        <button class="auth-tab active" data-tab="login">🔐 Iniciar sesión</button>
+        <button class="auth-tab" data-tab="register">✨ Crear cuenta</button>
+      </div>
+
+      <!-- PANEL LOGIN -->
+      <div id="loginPanel" class="auth-tab-panel">
+        <div class="field">
+          <label for="loginEmail">📧 Correo electrónico</label>
+          <input type="email" id="loginEmail" placeholder="demo.padre@littlebees.com" />
+        </div>
+        <div class="field">
+          <label for="loginPassword">🔑 Contraseña</label>
+          <input type="password" id="loginPassword" placeholder="1234" />
+        </div>
+        <button id="btnLogin" class="btn btn-primary" style="width:100%;margin-top:6px;">
+          🚀 Entrar
+        </button>
+        <div id="loginMessage" class="alert" style="display:none;"></div>
+
+        <div class="demo-info">
+          <strong>👀 Usuarios demo:</strong><br />
+          demo.padre@littlebees.com<br />
+          demo.docente@littlebees.com<br />
+          demo.admin@littlebees.com<br />
+          demo.cafeteria@littlebees.com<br />
+          demo.finanzas@littlebees.com<br />
+          demo.controlescolar@littlebees.com<br />
+          demo.salud@littlebees.com<br />
+          Contraseña demo: <strong>1234</strong>
+        </div>
+      </div>
+
+      <!-- PANEL REGISTRO -->
+      <div id="registerPanel" class="auth-tab-panel hidden">
+        <div class="field">
+          <label for="regName">👤 Nombre completo</label>
+          <input type="text" id="regName" placeholder="Nombre y apellidos" />
+        </div>
+        <div class="field">
+          <label for="regEmail">📧 Correo electrónico</label>
+          <input type="email" id="regEmail" placeholder="tucorreo@example.com" />
+        </div>
+        <div class="field">
+          <label for="regPassword">🔒 Contraseña</label>
+          <input type="password" id="regPassword" />
+        </div>
+        <div class="field">
+          <label for="regPassword2">🔁 Confirmar contraseña</label>
+          <input type="password" id="regPassword2" />
+        </div>
+        <div class="field">
+          <label for="regCode">🏫 Código de institución</label>
+          <input type="text" id="regCode" placeholder="LITTLE2025" />
+        </div>
+        <div class="field">
+          <label for="regRole">🎭 Rol</label>
+          <select id="regRole">
+            <option value="padre">Padre / Tutor</option>
+            <option value="docente">Docente / Cuidador</option>
+            <option value="salud">Salud escolar</option>
+            <option value="admin">Administración</option>
+            <option value="controlescolar">Control escolar</option>
+            <option value="finanzas">Finanzas</option>
+            <option value="cafeteria">Cafetería</option>
+          </select>
+        </div>
+        <button id="btnRegister" class="btn btn-primary" style="width:100%;margin-top:6px;">
+          ✨ Crear cuenta
+        </button>
+        <div id="registerMessage" class="alert" style="display:none;"></div>
+      </div>
+    </div>
+    <div class="auth-footer">
+      🐝 LittleBees · Prototipo frontend sin backend real · Datos simulados
+    </div>
+  </main>
+
+  <!-- APP COMPLETA -->
+  <div id="appWrapper" class="app-wrapper hidden">
+    <!-- ========== ROL PADRE / TUTOR ========== -->
+    <section id="view-padre" class="role-view hidden">
+      <div class="app-main">
+        <aside class="sidebar">
+          <div class="sidebar-title">👨‍👩‍👧 Tus hijos</div>
+          <div id="padreChildList" class="child-list"></div>
+          <div class="sidebar-hint">
+            Solo verás la información de los alumnos que estén asignados a tu cuenta por control escolar.
+          </div>
+        </aside>
+        <section class="content-area">
+          <div id="padreUrgentBannerContainer"></div>
+
+          <p class="section-intro">
+            Aquí puedes seguir el día a día de tu hijo: llegadas, salidas, sueño, comida,
+            reportes de salud, calificaciones, faltas y pagos.
+          </p>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title" id="padreAlumnoTitulo">Alumno</div>
+                <div class="card-subtitle" id="padreAlumnoGrupo">Grupo</div>
+              </div>
+              <div class="tabs">
+                <button class="tab active" data-padre-tab="bienestar">🍼 Bienestar diario</button>
+                <button class="tab" data-padre-tab="salud">🩺 Salud y reportes</button>
+                <button class="tab" data-padre-tab="resumen">📚 Resumen escolar</button>
+                <button class="tab" data-padre-tab="pagos">💳 Pagos y cafetería</button>
+              </div>
+            </div>
+
+            <!-- alertas de salud -->
+            <div id="padreHealthAlerts"></div>
+
+            <!-- TABS CONTENIDO -->
+            <div id="padreTabBienestar">
+              <h3>Bienestar diario</h3>
+              <p class="card-subtitle">
+                Llegadas, salidas, comida, sueño e incidentes registrados durante el día.
+              </p>
+              <div id="padreBienestarLista" class="list"></div>
+            </div>
+
+            <div id="padreTabSalud" class="hidden">
+              <h3>Reporte rápido a salud escolar</h3>
+              <p class="card-subtitle">Envía síntomas antes de llegar a la escuela.</p>
+              <div class="field">
+                <label>Síntomas</label>
+                <div>
+                  <label><input type="checkbox" class="padre-sintoma" value="Fiebre" /> Fiebre</label>
+                  <label><input type="checkbox" class="padre-sintoma" value="Tos" /> Tos</label>
+                  <label><input type="checkbox" class="padre-sintoma" value="Vómito" /> Vómito</label>
+                  <label><input type="checkbox" class="padre-sintoma" value="Dolor" /> Dolor</label>
+                </div>
+              </div>
+              <div class="field">
+                <label>Observación breve</label>
+                <textarea id="padreSaludObs"></textarea>
+              </div>
+              <div class="field">
+                <label>Adjuntar foto (simulado)</label>
+                <input type="file" />
+              </div>
+              <button id="btnPadreEnviarSalud" class="btn btn-primary">
+                📩 Enviar reporte a salud escolar
+              </button>
+            </div>
+
+            <div id="padreTabResumen" class="hidden">
+              <h3>Resumen escolar</h3>
+              <h4>Calificaciones</h4>
+              <div id="padreCalificaciones" class="list"></div>
+              <h4>Faltas</h4>
+              <div id="padreFaltas" class="list"></div>
+              <h4>Notas del docente</h4>
+              <div id="padreNotas" class="list"></div>
+            </div>
+
+            <div id="padreTabPagos" class="hidden">
+              <h3>Pagos</h3>
+              <h4>Colegiatura</h4>
+              <div id="padrePagosCole" class="list"></div>
+              <h4>Cafetería</h4>
+              <div id="padrePagosCafe" class="list"></div>
+              <h4>Menú del día</h4>
+              <div id="padreMenuDia" class="list"></div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <!-- ========== ROL DOCENTE ========== -->
+    <section id="view-docente" class="role-view hidden">
+      <div class="app-main">
+        <aside class="sidebar">
+          <div class="sidebar-title">📚 Panel docente</div>
+          <div class="field">
+            <label>Grupo</label>
+            <select id="docenteGrupoFiltro"></select>
+          </div>
+          <div class="sidebar-hint">
+            Selecciona un grupo para ver y registrar información de sus alumnos.
+          </div>
+        </aside>
+        <section class="content-area">
+          <p class="section-intro">
+            Desde aquí registras entradas y salidas, sueño, alimentación, calificaciones,
+            faltas y eventos para tu grupo.
+          </p>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">Alumnos del grupo</div>
+                <div class="card-subtitle" id="docenteGrupoActual"></div>
+              </div>
+            </div>
+            <div id="docenteAlumnosLista" class="list"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">Registro diario</div>
+            </div>
+            <div class="two-columns">
+              <div>
+                <h4>Entradas y salidas</h4>
+                <div class="field">
+                  <label>Alumno</label>
+                  <select id="docenteAsAlumno"></select>
+                </div>
+                <button id="btnDocenteEntrada" class="btn btn-soft btn-sm">
+                  ✅ Registrar entrada
+                </button>
+                <button id="btnDocenteSalida" class="btn btn-soft btn-sm">
+                  🚪 Registrar salida
+                </button>
+
+                <hr class="sep" />
+
+                <h4>Sueño</h4>
+                <div class="field">
+                  <label>Alumno</label>
+                  <select id="docenteSuenoAlumno"></select>
+                </div>
+                <div class="field">
+                  <label>Hora inicio</label>
+                  <input type="time" id="docenteSuenoInicio" />
+                </div>
+                <div class="field">
+                  <label>Hora fin</label>
+                  <input type="time" id="docenteSuenoFin" />
+                </div>
+                <div class="field">
+                  <label>Calidad</label>
+                  <select id="docenteSuenoCalidad">
+                    <option>Buena</option>
+                    <option>Regular</option>
+                    <option>Mala</option>
+                  </select>
+                </div>
+                <button id="btnDocenteSueno" class="btn btn-soft btn-sm">
+                  😴 Registrar sueño
+                </button>
+              </div>
+              <div>
+                <h4>Alimentación</h4>
+                <div class="field">
+                  <label>Alumno</label>
+                  <select id="docenteFoodAlumno"></select>
+                </div>
+                <div class="field">
+                  <label>Tipo</label>
+                  <select id="docenteFoodTipo">
+                    <option>Desayuno</option>
+                    <option>Almuerzo</option>
+                    <option>Comida</option>
+                    <option>Merienda</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label>Cantidad</label>
+                  <select id="docenteFoodCantidad">
+                    <option>Todo</option>
+                    <option>Poco</option>
+                    <option>Nada</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label>Observaciones</label>
+                  <textarea id="docenteFoodObs"></textarea>
+                </div>
+                <button id="btnDocenteFood" class="btn btn-soft btn-sm">
+                  🍎 Registrar alimentación
+                </button>
+
+                <hr class="sep" />
+
+                <h4>Calificaciones</h4>
+                <div class="field">
+                  <label>Alumno</label>
+                  <select id="docenteGradeAlumno"></select>
+                </div>
+                <div class="field">
+                  <label>Materia</label>
+                  <input type="text" id="docenteGradeMateria" />
+                </div>
+                <div class="field">
+                  <label>Calificación</label>
+                  <input type="number" id="docenteGradeValor" min="0" max="10" step="0.1" />
+                </div>
+                <button id="btnDocenteGrade" class="btn btn-soft btn-sm">
+                  📊 Registrar calificación
+                </button>
+
+                <hr class="sep" />
+
+                <h4>Faltas</h4>
+                <div class="field">
+                  <label>Alumno</label>
+                  <select id="docenteFaltaAlumno"></select>
+                </div>
+                <div class="field">
+                  <label>Fecha</label>
+                  <input type="date" id="docenteFaltaFecha" />
+                </div>
+                <button id="btnDocenteFalta" class="btn btn-soft btn-sm">
+                  📌 Registrar falta
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">Timeline general del alumno</div>
+              <div class="field" style="margin-bottom:0;">
+                <select id="docenteTimelineAlumno"></select>
+              </div>
+            </div>
+            <div id="docenteTimeline" class="timeline"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">Eventos escolares</div>
+            </div>
+            <div class="two-columns">
+              <div>
+                <h4>Nuevo evento</h4>
+                <div class="field">
+                  <label>Título</label>
+                  <input type="text" id="docenteEventoTitulo" />
+                </div>
+                <div class="field">
+                  <label>Fecha</label>
+                  <input type="date" id="docenteEventoFecha" />
+                </div>
+                <div class="field">
+                  <label>Hora</label>
+                  <input type="time" id="docenteEventoHora" />
+                </div>
+                <div class="field">
+                  <label>Descripción</label>
+                  <textarea id="docenteEventoDesc"></textarea>
+                </div>
+                <button id="btnDocenteEvento" class="btn btn-soft btn-sm">
+                  📅 Crear evento
+                </button>
+              </div>
+              <div>
+                <h4>Eventos creados</h4>
+                <div id="docenteEventosLista" class="list"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <!-- ========== ROL CONTROL ESCOLAR ========== -->
+    <section id="view-controlescolar" class="role-view hidden">
+      <div class="app-main">
+        <aside class="sidebar">
+          <div class="sidebar-title">🎓 Control escolar</div>
+          <div class="sidebar-hint">
+            Desde aquí puedes registrar alumnos, grupos y asignarlos a padres y docentes.
+          </div>
+        </aside>
+        <section class="content-area">
+          <p class="section-intro">
+            Registra alumnos nuevos, define su grado y grupo, y enlázalos con padres y docentes
+            para que vean la información correcta.
+          </p>
+
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">Registrar nuevo alumno</div>
+            </div>
+            <div class="two-columns">
+              <div>
+                <div class="field">
+                  <label>Nombre</label>
+                  <input type="text" id="ceAlumnoNombre" />
+                </div>
+                <div class="field">
+                  <label>Apellido</label>
+                  <input type="text" id="ceAlumnoApellido" />
+                </div>
+                <div class="field">
+                  <label>Grado</label>
+                  <input type="text" id="ceAlumnoGrado" placeholder="Maternal" />
+                </div>
+                <div class="field">
+                  <label>Grupo</label>
+                  <input type="text" id="ceAlumnoGrupo" placeholder="A" />
+                </div>
+                <div class="field">
+                  <label>Fecha de ingreso</label>
+                  <input type="date" id="ceAlumnoFecha" />
+                </div>
+                <button id="btnCeAlumno" class="btn btn-primary btn-sm">
+                  ➕ Registrar alumno
+                </button>
+              </div>
+              <div>
+                <h4>Alumnos registrados</h4>
+                <div id="ceAlumnosLista" class="list"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">Asignaciones</div>
+            </div>
+            <div class="two-columns">
+              <div>
+                <h4>Asignar alumno a padre</h4>
+                <div class="field">
+                  <label>Alumno</label>
+                  <select id="ceAsignAlumno"></select>
+                </div>
+                <div class="field">
+                  <label>Correo del padre (usuario)</label>
+                  <select id="ceAsignPadre"></select>
+                </div>
+                <button id="btnCeAsignPadre" class="btn btn-soft btn-sm">
+                  👨‍👩‍👧 Asignar a padre
+                </button>
+              </div>
+              <div>
+                <h4>Asignar grupo a docente</h4>
+                <div class="field">
+                  <label>Grupo</label>
+                  <select id="ceGrupoDocente"></select>
+                </div>
+                <div class="field">
+                  <label>Docente</label>
+                  <select id="ceDocente"></select>
+                </div>
+                <button id="btnCeAsignDocente" class="btn btn-soft btn-sm">
+                  👩‍🏫 Asignar grupo a docente
+                </button>
+                <div id="ceAsignacionesDocentes" class="list" style="margin-top:10px;"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <!-- ========== ROL SALUD ESCOLAR ========== -->
+    <section id="view-salud" class="role-view hidden">
+      <div class="app-main">
+        <aside class="sidebar">
+          <div class="sidebar-title">🩺 Salud escolar</div>
+          <div class="sidebar-hint">
+            Registra incidentes de salud que serán visibles para los padres.
+          </div>
+        </aside>
+        <section class="content-area">
+          <p class="section-intro">
+            Registra caídas, golpes, fiebre u otros incidentes. Los padres recibirán una
+            notificación en su campanita y el administrador verá el resumen del día.
+          </p>
+
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">Nueva incidencia</div>
+            </div>
+            <div class="two-columns">
+              <div>
+                <div class="field">
+                  <label>Alumno</label>
+                  <select id="saludAlumno"></select>
+                </div>
+                <div class="field">
+                  <label>Tipo de incidente</label>
+                  <select id="saludTipo">
+                    <option>Caída</option>
+                    <option>Golpe</option>
+                    <option>Fiebre</option>
+                    <option>Otro</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label>Descripción</label>
+                  <textarea id="saludDesc"></textarea>
+                </div>
+                <div class="field">
+                  <label>Foto (simulado)</label>
+                  <input type="file" />
+                </div>
+                <button id="btnSaludRegistrar" class="btn btn-primary btn-sm">
+                  🚑 Registrar incidencia
+                </button>
+              </div>
+              <div>
+                <h4>Incidencias recientes</h4>
+                <div id="saludIncidenciasLista" class="list"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <!-- ========== ROL CAFETERÍA ========== -->
+    <section id="view-cafeteria" class="role-view hidden">
+      <div class="app-main">
+        <aside class="sidebar">
+          <div class="sidebar-title">🍽️ Cafetería</div>
+          <div class="sidebar-hint">
+            Publica el menú del día para que los padres lo consulten.
+          </div>
+        </aside>
+        <section class="content-area">
+          <p class="section-intro">
+            Define el menú diario de desayuno, comida y colación. Los padres lo verán en la
+            sección de pagos de su hijo.
+          </p>
+
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">Menú del día</div>
+            </div>
+            <div class="two-columns">
+              <div>
+                <div class="field">
+                  <label>Fecha</label>
+                  <input type="date" id="menuFecha" />
+                </div>
+                <div class="field">
+                  <label>Desayuno</label>
+                  <input type="text" id="menuDesayuno" />
+                </div>
+                <div class="field">
+                  <label>Comida</label>
+                  <input type="text" id="menuComida" />
+                </div>
+                <div class="field">
+                  <label>Colación</label>
+                  <input type="text" id="menuColacion" />
+                </div>
+                <button id="btnMenuGuardar" class="btn btn-primary btn-sm">
+                  📋 Guardar menú
+                </button>
+              </div>
+              <div>
+                <h4>Menús publicados</h4>
+                <div id="menuLista" class="list"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <!-- ========== ROL FINANZAS ========== -->
+    <section id="view-finanzas" class="role-view hidden">
+      <div class="app-main">
+        <aside class="sidebar">
+          <div class="sidebar-title">📊 Finanzas</div>
+          <div class="sidebar-hint">
+            Gestiona saldos de colegiatura y cafetería de los alumnos.
+          </div>
+        </aside>
+        <section class="content-area">
+          <p class="section-intro">
+            Registra pagos o adeudos por alumno, separados por colegiatura y cafetería. Esta
+            información se refleja en la vista de padres y en el resumen administrativo.
+          </p>
+
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">Saldos por alumno</div>
+            </div>
+            <div class="two-columns">
+              <div>
+                <div class="field">
+                  <label>Alumno</label>
+                  <select id="finAlumno"></select>
+                </div>
+                <div class="field">
+                  <label>Concepto</label>
+                  <select id="finConcepto">
+                    <option value="colegiatura">Colegiatura</option>
+                    <option value="cafeteria">Cafetería</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label>Monto</label>
+                  <input type="number" id="finMonto" />
+                </div>
+                <div class="field">
+                  <label>Acción</label>
+                  <select id="finAccion">
+                    <option value="pago">Registrar pago</option>
+                    <option value="debe">Marcar como debe</option>
+                  </select>
+                </div>
+                <button id="btnFinRegistrar" class="btn btn-primary btn-sm">
+                  💰 Registrar movimiento
+                </button>
+              </div>
+              <div>
+                <h4>Resumen</h4>
+                <div id="finResumen" class="list"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <!-- ========== ROL ADMINISTRACIÓN ========== -->
+    <section id="view-admin" class="role-view hidden">
+      <div class="app-main">
+        <aside class="sidebar">
+          <div class="sidebar-title">⚙️ Panel de administración</div>
+          <div class="sidebar-menu">
+            <div class="sidebar-item active" data-admin-section="resumen">
+              <span class="icon">📊</span> Resumen general
+            </div>
+            <div class="sidebar-item" data-admin-section="eventos">
+              <span class="icon">📅</span> Eventos
+            </div>
+            <div class="sidebar-item" data-admin-section="avisos">
+              <span class="icon">🚨</span> Avisos urgentes
+            </div>
+            <div class="sidebar-item" data-admin-section="usuarios">
+              <span class="icon">👥</span> Usuarios / Códigos
+            </div>
+          </div>
+          <div class="sidebar-hint">
+            Control escolar asigna alumnos a padres; Finanzas gestiona colegiaturas y consumos de cafetería.
+          </div>
+        </aside>
+        <section class="content-area">
+          <p class="section-intro">
+            Monitorea cifras clave del día, administra eventos generales, avisos urgentes
+            para padres y usuarios registrados.
+          </p>
+
+          <!-- Resumen -->
+          <div id="adminSection-resumen">
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title">Resumen del día</div>
+              </div>
+              <div class="two-columns">
+                <div>
+                  <div class="list-item">
+                    <div class="list-title">Alumnos</div>
+                    <div id="adminCountAlumnos" class="list-description"></div>
+                  </div>
+                  <div class="list-item">
+                    <div class="list-title">Docentes</div>
+                    <div id="adminCountDocentes" class="list-description"></div>
+                  </div>
+                  <div class="list-item">
+                    <div class="list-title">Faltas de hoy</div>
+                    <div id="adminCountFaltas" class="list-description"></div>
+                  </div>
+                </div>
+                <div>
+                  <div class="list-item">
+                    <div class="list-title">Incidencias de salud (hoy)</div>
+                    <div id="adminCountSalud" class="list-description"></div>
+                  </div>
+                  <div class="list-item">
+                    <div class="list-title">Pagos pendientes de colegiatura</div>
+                    <div id="adminCountDeuda" class="list-description"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Eventos -->
+          <div id="adminSection-eventos" class="hidden">
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title">Eventos generales de la escuela</div>
+              </div>
+              <div class="two-columns">
+                <div>
+                  <h4>Nuevo evento</h4>
+                  <div class="field">
+                    <label>Título</label>
+                    <input type="text" id="adminEventoTitulo" />
+                  </div>
+                  <div class="field">
+                    <label>Fecha</label>
+                    <input type="date" id="adminEventoFecha" />
+                  </div>
+                  <div class="field">
+                    <label>Hora</label>
+                    <input type="time" id="adminEventoHora" />
+                  </div>
+                  <div class="field">
+                    <label>Descripción</label>
+                    <textarea id="adminEventoDesc"></textarea>
+                  </div>
+                  <button id="btnAdminEvento" class="btn btn-soft btn-sm">
+                    📅 Crear evento
+                  </button>
+                </div>
+                <div>
+                  <h4>Eventos</h4>
+                  <div id="adminEventosLista" class="list"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Avisos urgentes -->
+          <div id="adminSection-avisos" class="hidden">
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title">Avisos urgentes</div>
+              </div>
+              <div class="two-columns">
+                <div>
+                  <div class="field">
+                    <label>Título del aviso</label>
+                    <input type="text" id="adminAvisoTitulo" />
+                  </div>
+                  <div class="field">
+                    <label>Mensaje</label>
+                    <textarea id="adminAvisoMensaje"></textarea>
+                  </div>
+                  <div class="field">
+                    <label>Destino</label>
+                    <select id="adminAvisoDestino">
+                      <option value="padres">Padres</option>
+                      <option value="todos">Toda la comunidad</option>
+                    </select>
+                  </div>
+                  <button id="btnAdminAviso" class="btn btn-soft btn-sm">
+                    🚨 Publicar aviso
+                  </button>
+                </div>
+                <div>
+                  <h4>Avisos activos</h4>
+                  <div id="adminAvisosLista" class="list"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Usuarios / códigos -->
+          <div id="adminSection-usuarios" class="hidden">
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title">Usuarios registrados</div>
+              </div>
+              <div id="adminUsuariosLista" class="list"></div>
+            </div>
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title">Códigos de institución</div>
+              </div>
+              <p>Código activo: <span class="badge">LITTLE2025</span></p>
+            </div>
+          </div>
+        </section>
+      </div>
+    </section>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
